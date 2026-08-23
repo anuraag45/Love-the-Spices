@@ -1,0 +1,96 @@
+@import url('https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Changa+One&display=swap');
+@import "tailwindcss";
+
+:root {
+  --color-sage: #DDE2D1;
+  --color-sage-light: #EBF0E4;
+  --color-sage-dark: #C7CFB7;
+  --color-terracotta: #BE5F4E;
+  --color-terracotta-dark: #9F4B3C;
+  --color-terracotta-light: #D67766;
+  --color-navy: #221A5A;
+  --color-navy-dark: #171142;
+  --color-brown: #6A4B2A;
+  --color-brown-dark: #4A321A;
+  --color-cream: #F7F3EA;
+  --color-cream-light: #FFFDF8;
+}
+
+@theme {
+  --font-retro: 'Alfa Slab One', 'Changa One', cursive, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+
+  --color-sage: var(--color-sage);
+  --color-sage-light: var(--color-sage-light);
+  --color-sage-dark: var(--color-sage-dark);
+  
+  --color-terracotta: var(--color-terracotta);
+  --color-terracotta-dark: var(--color-terracotta-dark);
+  --color-terracotta-light: var(--color-terracotta-light);
+
+  --color-navy: var(--color-navy);
+  --color-navy-dark: var(--color-navy-dark);
+
+  --color-brown: var(--color-brown);
+  --color-brown-dark: var(--color-brown-dark);
+
+  --color-cream: var(--color-cream);
+  --color-cream-light: var(--color-cream-light);
+}
+
+body {
+  background-color: var(--color-sage);
+  color: #2D2721;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+.font-retro {
+  font-family: 'Alfa Slab One', 'Changa One', Impact, serif;
+  letter-spacing: 0.02em;
+}
+
+/* Custom continuous marquee animation */
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: 200%;
+  animation: marquee 25s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Scalloped teeth pattern background utility */
+.scalloped-top {
+  position: relative;
+}
+
+.scalloped-top::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 0;
+  width: 100%;
+  height: 12px;
+  background-repeat: repeat-x;
+  background-size: 24px 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12' preserveAspectRatio='none'%3E%3Cpath d='M0,12 L12,0 L24,12 Z' fill='%23BE5F4E'/%3E%3C/svg%3E");
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #DDE2D1;
+}
+::-webkit-scrollbar-thumb {
+  background: #BE5F4E;
+  border-radius: 4px;
+}
