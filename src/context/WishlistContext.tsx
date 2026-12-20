@@ -63,9 +63,7 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     } else {
       try {
         const stored = localStorage.getItem(STORAGE_KEY);
-        if (stored) {
-          setWishlistIds(JSON.parse(stored));
-        }
+        setWishlistIds(stored ? JSON.parse(stored) : []);
       } catch (e) {
         console.error("Local storage error:", e);
       }
@@ -73,7 +71,8 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [isAuthenticated]);
 
   useEffect(() => {
-    loadWishlist();
+    const timer = window.setTimeout(loadWishlist, 0);
+    return () => window.clearTimeout(timer);
   }, [loadWishlist, user?.id]);
 
   const isInWishlist = (productId: string) => {

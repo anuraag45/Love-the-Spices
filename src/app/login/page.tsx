@@ -212,7 +212,7 @@ export default function LoginPage() {
           )}
 
           {/* Navigation Tabs */}
-          <div className="grid grid-cols-3 border-b border-stone-200 text-xs font-extrabold uppercase">
+          <div className="flex [&>button]:flex-1 border-b border-stone-200 text-xs font-extrabold uppercase">
             <button
               onClick={() => {
                 setActiveTab("login");
@@ -239,7 +239,7 @@ export default function LoginPage() {
             >
               Register
             </button>
-            <button
+            {isDevMode && process.env.NEXT_PUBLIC_DEMO_OTP === "true" && <button
               onClick={() => {
                 setActiveTab("otp");
                 setError(null);
@@ -250,8 +250,8 @@ export default function LoginPage() {
                   : "border-transparent text-stone-500 hover:text-stone-800"
               }`}
             >
-              Phone OTP
-            </button>
+              Demo OTP
+            </button>}
           </div>
 
           <div className="p-6 sm:p-8 space-y-6">

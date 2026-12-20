@@ -3,7 +3,6 @@ import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { WishlistProvider } from "@/context/WishlistContext";
-import { SpiceLoadingScreen } from "@/components/SpiceLoadingScreen";
 
 export const metadata: Metadata = {
   title: "Ramniklal Pure Gujarati Spices, Whole Masalas & Royal Mukhwas | Est. 1985",
@@ -22,7 +21,6 @@ export default function RootLayout({
         <AuthProvider>
           <CartProvider>
             <WishlistProvider>
-              <SpiceLoadingScreen />
               {children}
             </WishlistProvider>
           </CartProvider>

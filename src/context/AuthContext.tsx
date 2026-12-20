@@ -48,7 +48,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   useEffect(() => {
-    refreshUser();
+    const timer = window.setTimeout(refreshUser, 0);
+    return () => window.clearTimeout(timer);
   }, [refreshUser]);
 
   const login = async (email: string, password: string) => {

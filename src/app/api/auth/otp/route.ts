@@ -12,7 +12,6 @@ export async function POST(req: Request) {
       return csrfErrorResponse();
     }
 
-    await ensureDatabaseSeeded();
     const rawBody = await req.json().catch(() => null);
 
     if (!rawBody || typeof rawBody !== "object") {
@@ -23,23 +22,18 @@ export async function POST(req: Request) {
     const action = (rawBody as { action?: string }).action;
     const isProduction = process.env.NODE_ENV === "production";
 
-    // In Production: Gate OTP feature if no external SMS gateway is configured
-    const isSmsProviderConfigured = Boolean(
-      process.env.TWILIO_AUTH_TOKEN ||
-      process.env.GUPSHUP_API_KEY ||
-      process.env.SMS_GATEWAY_API_KEY
-    );
-
-    if (isProduction && !isSmsProviderConfigured) {
+    // No SMS transport or verification adapter is implemented.
+    if (isProduction || process.env.DEMO_OTP !== "true") {
       return NextResponse.json(
         {
           error:
-            "Passwordless OTP login is currently not enabled in production. Please sign in using your Email and Password.",
+            "SMS login is unavailable. Please sign in using your Email and Password.",
         },
         { status: 503 }
       );
     }
 
+    await ensureDatabaseSeeded();
     // Rate Limit: max 4 OTP requests per 10 minutes
     const rateLimit = await checkRateLimit("otp", clientIp, {
       limit: 4,
@@ -64,7 +58,7 @@ export async function POST(req: Request) {
 
       const responsePayload: { success: boolean; message: string; demoOtp?: string } = {
         success: true,
-        message: `OTP sent successfully to ${phone}.`,
+        message: `Local test code generated for ${phone}.`,
       };
 
       // Only include demoOtp in non-production environments
