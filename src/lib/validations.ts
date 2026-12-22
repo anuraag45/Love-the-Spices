@@ -67,9 +67,6 @@ export const OtpVerifyInputSchema = z.object({
 export const OrderItemSchema = z.object({
   product: z.object({
     id: z.string().min(1).max(50),
-    title: z.string().min(1).max(150),
-    price: z.number().positive(),
-    image: z.string().max(300).optional(),
   }),
   quantity: z
     .number()
@@ -85,34 +82,6 @@ export const CreateOrderInputSchema = z.object({
     .array(OrderItemSchema)
     .min(1, "Order must contain at least 1 item")
     .max(25, "Order cannot contain more than 25 items"),
-  shippingName: z
-    .string()
-    .trim()
-    .min(2, "Shipping name must be at least 2 characters")
-    .max(100, "Shipping name cannot exceed 100 characters"),
-  shippingEmail: z
-    .string()
-    .trim()
-    .email("Invalid shipping email format")
-    .toLowerCase(),
-  shippingPhone: z
-    .string()
-    .trim()
-    .regex(/^[0-9+ \-()]{10,20}$/, "Invalid phone number format"),
-  shippingAddress: z
-    .string()
-    .trim()
-    .min(5, "Address must be at least 5 characters")
-    .max(250, "Address cannot exceed 250 characters"),
-  shippingCity: z
-    .string()
-    .trim()
-    .min(2, "City must be at least 2 characters")
-    .max(60, "City cannot exceed 60 characters"),
-  shippingPincode: z
-    .string()
-    .trim()
-    .regex(/^[0-9]{6}$/, "Pincode must be a 6-digit number"),
   paymentMethod: z
     .enum(["COD", "UPI", "CARD"])
     .default("COD"),

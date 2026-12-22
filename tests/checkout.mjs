@@ -1,3 +1,4 @@
+import { orderFixture } from "./orderFixture.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -16,14 +17,39 @@ test('production rejects both simulated SMS actions', async () => {
 });
 
 test('server prices guest orders from the seeded catalog', async () => {
-  const order = {items:[{product:{id:'combo-1',title:'fixture',price:1},quantity:1,selectedWeight:'3 x 250g Jars'}],
-    shippingName:'Test Fixture',shippingEmail:'fixture@example.test',shippingPhone:'0000000000',shippingAddress:'Test Address',shippingCity:'Test City',shippingPincode:'000000',paymentMethod:'COD'};
+  const order = orderFixture();
   for (const promoCode of [null,'JOY10']) {
     const response = await post('orders',{...order,promoCode});
     assert.ok(response.ok, String(response.status));
-    const {subtotal,totalAmount,shippingFee,discount} = (await response.json()).order;
+    const {subtotal,totalAmount,shippingFee,discount,orderNumber,items} = (await response.json()).order;
+    assert.ok(orderNumber.trim());
+    assert.equal(Object.hasOwn(items[0].product, "rating"), false);
+    assert.equal(Object.hasOwn(items[0].product, "reviewCount"), false);
     assert.deepEqual([subtotal,totalAmount,shippingFee,discount],promoCode?[499,498,49,50]:[499,499,0,0]);
   }
   order.items[0].quantity=0;
   assert.equal((await post('orders',order)).status,400);
+});
+
+test("demo ignores contacts, supports all payment choices and saves no orders", async t => {
+  const { PrismaClient } = await import("@prisma/client");
+  const db = new PrismaClient();
+  t.after(() => db.$disconnect());
+  assert.equal(await db.order.count(), 0);
+  for (const paymentMethod of ["COD", "UPI", "CARD"]) {
+    const { items } = orderFixture();
+    const response = await post("orders", {
+      items, paymentMethod, shippingEmail: "ignored", shippingName: "ignored",
+      shippingCity: "ignored", shippingAddress: "ignored", shippingPhone: "ignored"
+    });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.match(body.order.orderNumber, /^DEMO-.+/);
+    assert.equal(body.order.paymentMethod, paymentMethod);
+    assert.equal(body.order.status, "DEMO");
+    assert.doesNotMatch(JSON.stringify(body), /ignored|shippingName|shippingAddress|shippingEmail/);
+    assert.equal(await db.order.count(), 0);
+  }
+  assert.equal((await post("orders", { items: orderFixture().items, paymentMethod: "OTHER" })).status, 400);
+  assert.equal(await db.order.count(), 0);
 });

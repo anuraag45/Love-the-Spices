@@ -1,20 +1,22 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { connection } from "next/server";
+import { checkoutMode } from "@/lib/ordering";
+import { CartDrawer } from "@/components/CartDrawer";
 import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { WishlistProvider } from "@/context/WishlistContext";
 
 export const metadata: Metadata = {
-  title: "Ramniklal Pure Gujarati Spices, Whole Masalas & Royal Mukhwas | Est. 1985",
-  description:
-    "Heritage Indian spices, stone-ground Mahuva red chillies, high-curcumin turmeric, shahi garam masala, royal kadak chai masala, and 100% supari-free mouth fresheners.",
+  title: "Ramniklal | Spices, Masalas & Mukhwas",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  await connection();
   return (
     <html lang="en" className="h-full scroll-smooth">
       <body className="min-h-full flex flex-col antialiased">
@@ -22,6 +24,7 @@ export default function RootLayout({
           <CartProvider>
             <WishlistProvider>
               {children}
+              <CartDrawer mode={checkoutMode(process.env.CHECKOUT_MODE)} />
             </WishlistProvider>
           </CartProvider>
         </AuthProvider>

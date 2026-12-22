@@ -66,6 +66,7 @@ export async function POST(req: Request) {
 
     // Verify product exists in catalog
     const productExists = await db.product.findUnique({
+      select: { id: true },
       where: { id: productId },
     });
 
@@ -165,7 +166,10 @@ export async function PUT(req: Request) {
 
     for (const productId of productIds) {
       // Check product exists before inserting
-      const exists = await db.product.findUnique({ where: { id: productId } });
+      const exists = await db.product.findUnique({
+        select: { id: true },
+        where: { id: productId },
+      });
       if (exists) {
         await db.wishlistItem.upsert({
           where: {

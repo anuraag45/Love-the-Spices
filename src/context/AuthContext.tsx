@@ -1,5 +1,7 @@
 "use client";
 
+import { registrationBody } from "@/lib/registration";
+
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 
@@ -78,7 +80,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password, phone }),
+        body: registrationBody(name, email, password, phone),
       });
       const data = await res.json();
 

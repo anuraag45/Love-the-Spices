@@ -1,18 +1,14 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Menu, X, Flame, Sparkles, ChevronRight } from "lucide-react";
+import { Menu, X, Flame, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const navLinks = [
-  { name: "PURE SPICES & MASALAS", href: "#spices-showcase", highlight: true },
-  { name: "MASALA COMBOS", href: "#featured-combos", badge: "HOT" },
-  { name: "MUKHWAS & SUPARI-FREE", href: "#best-sellers" },
+  { name: "SPICES & MASALAS", href: "#spices-showcase", highlight: true },
+  { name: "MASALA COMBOS", href: "#featured-combos" },
+  { name: "MUKHWAS", href: "#catalog" },
   { name: "GIFT BOXES", href: "#collections" },
-  { name: "AS SEEN ON SHARK TANK", href: "#story-banner" },
-  { name: "BULK ORDERS", href: "#footer" },
-  { name: "OUR STORY", href: "#story-banner" },
-  { name: "REVIEWS", href: "#testimonials" },
 ];
 
 export const Navbar: React.FC = () => {
@@ -52,11 +48,6 @@ export const Navbar: React.FC = () => {
               >
                 {link.highlight && <Flame className="w-3.5 h-3.5 text-amber-400 fill-amber-400 animate-bounce" />}
                 {link.name}
-                {link.badge && (
-                  <span className="bg-[#BE5F4E] text-white text-[9px] px-1.5 py-0.5 rounded-full font-black animate-pulse">
-                    {link.badge}
-                  </span>
-                )}
               </a>
             ))}
           </div>
@@ -74,9 +65,6 @@ export const Navbar: React.FC = () => {
               </span>
             </button>
 
-            <span className="text-xs font-bold text-amber-300 bg-white/10 px-2.5 py-1 rounded-full flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-amber-400" /> 100% SUPARI FREE
-            </span>
           </div>
         </div>
       </div>
