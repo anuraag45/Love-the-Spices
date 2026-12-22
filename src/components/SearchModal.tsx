@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { Search, X, ShoppingBag } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { FEATURED_COMBOS, BEST_SELLERS } from "@/data/mockData";
+import { FEATURED_COMBOS, CATALOG } from "@/data/mockData";
 import { motion, AnimatePresence } from "framer-motion";
 
 export const SearchModal: React.FC = () => {
@@ -13,7 +13,7 @@ export const SearchModal: React.FC = () => {
 
   if (!isSearchOpen) return null;
 
-  const allProducts = [...FEATURED_COMBOS, ...BEST_SELLERS];
+  const allProducts = [...FEATURED_COMBOS, ...CATALOG];
   const searchResults = searchQuery.trim()
     ? allProducts.filter(
         (p) =>
@@ -63,7 +63,7 @@ export const SearchModal: React.FC = () => {
 
           {/* Results Header */}
           <div className="flex items-center justify-between text-xs font-black uppercase text-[#6A4B2A] px-1">
-            <span>{searchQuery ? "SEARCH RESULTS" : "POPULAR MUKHWAS SEARCHES"}</span>
+            <span>{searchQuery ? "SEARCH RESULTS" : "CATALOG"}</span>
             <span className="text-stone-500 font-bold">{searchResults.length} ITEMS</span>
           </div>
 

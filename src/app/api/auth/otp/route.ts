@@ -93,21 +93,13 @@ export async function POST(req: Request) {
         );
       }
 
-      // Find or create user
-      let user = await db.user.findFirst({
+      // A demo code must not create a profile with invented contact details.
+      const user = await db.user.findFirst({
         where: { phone },
       });
 
       if (!user) {
-        const generatedEmail = `user_${phone.slice(-6)}@ramniklal.in`;
-        user = await db.user.create({
-          data: {
-            name: `Gourmet Customer (${phone.slice(-4)})`,
-            email: generatedEmail,
-            phone,
-            role: "customer",
-          },
-        });
+        return NextResponse.json({ error: "Register before using demo login." }, { status: 400 });
       }
 
       const sessionUser = {

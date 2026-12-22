@@ -57,11 +57,8 @@ model Product {
   price         Float
   originalPrice Float
   discountBadge String?
-  rating        Float    @default(5.0)
-  reviewCount   Int      @default(0)
   image         String
   category      String
-  isBestseller  Boolean  @default(false)
   description   String?
   ingredients   String?
   weightOptions String?

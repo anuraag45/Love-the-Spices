@@ -14,16 +14,13 @@ import {
   Truck,
   Heart,
   ChevronRight,
-  ShieldCheck,
   ShoppingBag,
-  Sparkles,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { Header } from "@/components/Header";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { CartDrawer } from "@/components/CartDrawer";
 import { QuickViewModal } from "@/components/QuickViewModal";
 import { SearchModal } from "@/components/SearchModal";
 import { ToastContainer } from "@/components/ToastContainer";
@@ -106,7 +103,7 @@ export default function AccountPage() {
       <Navbar />
 
       <div className="flex-1 max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-12 w-full space-y-8">
-        
+
         {/* Top Profile Banner */}
         <div className="bg-[#FFFDF8] rounded-3xl p-6 sm:p-8 border-2 border-stone-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
@@ -114,10 +111,6 @@ export default function AccountPage() {
               {user?.name ? user.name.charAt(0).toUpperCase() : "R"}
             </div>
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 bg-amber-400/20 text-amber-900 text-[10px] font-black uppercase tracking-widest px-3 py-0.5 rounded-full border border-amber-400/30">
-                <Sparkles className="w-3 h-3 text-amber-600" />
-                <span>GOLD SPICE MEMBER</span>
-              </div>
               <h1 className="font-retro text-2xl sm:text-3xl text-[#221A5A] uppercase">
                 {user?.name}
               </h1>
@@ -148,7 +141,7 @@ export default function AccountPage() {
 
         {/* Dashboard Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          
+
           {/* Sidebar Nav */}
           <div className="lg:col-span-4 space-y-4">
             <div className="bg-[#FFFDF8] rounded-3xl p-4 border-2 border-stone-200 shadow-sm space-y-1">
@@ -200,27 +193,11 @@ export default function AccountPage() {
               </button>
             </div>
 
-            {/* Privilege Perks Card */}
-            <div className="bg-gradient-to-br from-[#221A5A] to-[#171142] text-white p-6 rounded-3xl space-y-4 shadow-md border border-amber-500/20">
-              <div className="flex items-center gap-2 text-amber-300 font-retro text-sm uppercase">
-                <ShieldCheck className="w-4 h-4" />
-                <span>100% Purity Guarantee</span>
-              </div>
-              <p className="text-stone-300 text-xs leading-relaxed">
-                All Ramniklal spices are stone-ground at low temperatures and packed with authentic aroma-lock technology.
-              </p>
-              <Link
-                href="/#spices-showcase"
-                className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300 hover:underline"
-              >
-                <span>Shop Fresh Spice Batches →</span>
-              </Link>
-            </div>
           </div>
 
           {/* Main Tab Content */}
           <div className="lg:col-span-8 space-y-6">
-            
+
             {/* TAB: ORDERS */}
             {activeTab === "orders" && (
               <div className="space-y-6">
@@ -229,7 +206,7 @@ export default function AccountPage() {
                     Order History ({orders.length})
                   </h2>
                   <Link
-                    href="/#best-sellers"
+                    href="/#catalog"
                     className="text-xs font-extrabold text-[#BE5F4E] hover:underline"
                   >
                     + Place New Order
@@ -249,9 +226,6 @@ export default function AccountPage() {
                       <h3 className="font-retro text-lg text-[#221A5A] uppercase">
                         No Orders Placed Yet
                       </h3>
-                      <p className="text-stone-500 text-xs">
-                        Treat yourself or your loved ones to authentic Gujarati spices and royal mukhwas!
-                      </p>
                     </div>
                     <Link
                       href="/#spices-showcase"
@@ -367,14 +341,6 @@ export default function AccountPage() {
                     </p>
                   </div>
 
-                  <div className="p-4 bg-[#F7F3EA] rounded-2xl border border-stone-200">
-                    <span className="text-[10px] font-black uppercase text-stone-500">
-                      MEMBER TIER
-                    </span>
-                    <p className="font-bold text-sm text-amber-700 mt-1">
-                      Privilege Heritage Club
-                    </p>
-                  </div>
                 </div>
               </div>
             )}
@@ -389,18 +355,7 @@ export default function AccountPage() {
                 </div>
 
                 <div className="p-5 bg-[#F7F3EA] rounded-2xl border border-stone-200 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="bg-[#BE5F4E] text-white text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">
-                      DEFAULT HOME
-                    </span>
-                  </div>
-                  <h4 className="font-bold text-sm text-stone-800">{user?.name}</h4>
-                  <p className="text-xs text-stone-600">
-                    Flat 402, Heritage Residency, Station Road, Mahuva, Gujarat - 364290
-                  </p>
-                  <p className="text-xs font-bold text-stone-700 pt-1">
-                    Contact: {user?.phone || "+91 98765 43210"}
-                  </p>
+                  No saved addresses.
                 </div>
               </div>
             )}
@@ -411,7 +366,6 @@ export default function AccountPage() {
       </div>
 
       <Footer />
-      <CartDrawer />
       <QuickViewModal />
       <SearchModal />
       <ToastContainer />

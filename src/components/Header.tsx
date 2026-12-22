@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Search, User, ShoppingBag, Heart, LogOut, Package, Sparkles } from "lucide-react";
+import { Search, User, ShoppingBag, Heart, LogOut, Package } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -30,12 +30,6 @@ export const Header: React.FC = () => {
     <header className="bg-[#F7F3EA] border-b border-[#E3DAC9] py-3.5 px-4 sm:px-8 relative z-40 shadow-xs">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         
-        {/* Left side tagline / subtle D2C stamp */}
-        <div className="hidden md:flex items-center gap-2 text-xs font-semibold text-[#6A4B2A] tracking-wider uppercase">
-          <span className="inline-block w-2 h-2 rounded-full bg-[#BE5F4E]"></span>
-          Pure Gujarati Spices • 100% Cold Ground
-        </div>
-
         {/* Centered Brand Logo Badge */}
         <div className="flex-1 md:flex-initial text-center flex justify-center">
           <Link href="/" className="inline-flex items-center gap-3 group focus:outline-none">
@@ -43,16 +37,13 @@ export const Header: React.FC = () => {
               <span className="font-retro text-xs sm:text-sm tracking-tighter leading-none text-amber-200">
                 RAMNIKLAL
               </span>
-              <span className="text-[7px] sm:text-[8px] font-sans font-bold tracking-widest text-[#F7F3EA] uppercase mt-0.5">
-                EST. 1985
-              </span>
             </div>
             <div className="text-left hidden sm:block">
               <span className="block font-retro text-lg sm:text-xl text-[#6A4B2A] tracking-tight leading-tight group-hover:text-[#BE5F4E] transition-colors">
                 RAMNIKLAL
               </span>
               <span className="block text-[10px] font-bold text-[#6A4B2A]/80 tracking-widest uppercase">
-                Shuddh Masala Bhandar & Royal Mukhwas
+                Masala Bhandar & Mukhwas
               </span>
             </div>
           </Link>

@@ -1,3 +1,4 @@
+import { catalogTitle } from "@/lib/catalog";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { ensureDatabaseSeeded } from "@/lib/seedData";
@@ -9,11 +10,16 @@ export async function GET(req: Request) {
     const category = searchParams.get("category");
     const query = searchParams.get("q");
 
-    const products = await db.product.findMany();
+    const products = await db.product.findMany({
+      select: {
+        id: true, title: true, price: true, image: true,
+        category: true, weightOptions: true, createdAt: true, updatedAt: true,
+      },
+    });
 
-    let filtered = products;
+    let filtered = products.map(p => ({ ...p, title: catalogTitle(p.id, p.title) }));
 
-    if (category && category !== "ALL" && category !== "ALL BESTSELLERS") {
+    if (category && category !== "ALL") {
       filtered = filtered.filter(
         (p) => p.category.toLowerCase() === category.toLowerCase()
       );
@@ -24,7 +30,6 @@ export async function GET(req: Request) {
       filtered = filtered.filter(
         (p) =>
           p.title.toLowerCase().includes(q) ||
-          (p.subtitle && p.subtitle.toLowerCase().includes(q)) ||
           p.category.toLowerCase().includes(q)
       );
     }
@@ -33,7 +38,6 @@ export async function GET(req: Request) {
       count: filtered.length,
       products: filtered.map((p) => ({
         ...p,
-        ingredients: p.ingredients ? p.ingredients.split(", ") : [],
         weightOptions: p.weightOptions ? p.weightOptions.split(", ") : ["250g", "500g"],
       })),
     });

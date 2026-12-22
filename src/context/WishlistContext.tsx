@@ -3,13 +3,13 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { Product, useCart } from "./CartContext";
 import { useAuth } from "./AuthContext";
-import { FEATURED_COMBOS, BEST_SELLERS } from "@/data/mockData";
+import { FEATURED_COMBOS, CATALOG } from "@/data/mockData";
 
 const STORAGE_KEY = "ramniklal_guest_wishlist";
 
 // All available catalog items lookup
 const ALL_CATALOG_PRODUCTS: Product[] = Array.from(
-  new Map([...FEATURED_COMBOS, ...BEST_SELLERS].map((p) => [p.id, p])).values()
+  new Map([...FEATURED_COMBOS, ...CATALOG].map((p) => [p.id, p])).values()
 );
 
 interface WishlistContextType {

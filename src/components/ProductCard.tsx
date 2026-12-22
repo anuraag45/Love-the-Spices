@@ -2,7 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
-import { Star, Eye, Plus, Heart } from "lucide-react";
+import { Eye, Plus, Heart } from "lucide-react";
 import { Product, useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { motion } from "framer-motion";
@@ -23,20 +23,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       transition={{ duration: 0.25 }}
       className="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl border border-stone-200/80 flex flex-col justify-between group h-full relative"
     >
-      {/* Top Left Badges */}
-      <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5 items-start pointer-events-none">
-        {product.discountBadge && (
-          <span className="bg-[#BE5F4E] text-white text-[10px] sm:text-xs font-black uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
-            {product.discountBadge}
-          </span>
-        )}
-        {product.isBestseller && (
-          <span className="bg-[#221A5A] text-amber-300 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shadow-sm">
-            BESTSELLER
-          </span>
-        )}
-      </div>
-
       {/* Top Right Heart Wishlist Button */}
       <button
         onClick={(e) => {
@@ -81,25 +67,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       {/* Card Content Details */}
       <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
         <div>
-          {/* Star Ratings */}
-          <div className="flex items-center gap-1.5 mb-1">
-            <div className="flex text-amber-500">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <Star
-                  key={star}
-                  className={`w-3.5 h-3.5 ${
-                    star <= Math.floor(product.rating)
-                      ? "fill-amber-500 text-amber-500"
-                      : "fill-amber-200 text-amber-200"
-                  }`}
-                />
-              ))}
-            </div>
-            <span className="text-[11px] font-bold text-stone-500">
-              ({product.reviewCount} reviews)
-            </span>
-          </div>
-
           {/* Title */}
           <h3 className="font-retro text-sm sm:text-base text-[#6A4B2A] leading-snug line-clamp-2 uppercase group-hover:text-[#BE5F4E] transition-colors">
             {product.title}
@@ -120,13 +87,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               <span className="font-retro text-base sm:text-lg text-[#6A4B2A]">
                 ₹{product.price}
               </span>
-              {product.originalPrice > product.price && (
-                <span className="text-xs text-stone-400 line-through font-semibold">
-                  ₹{product.originalPrice}
-                </span>
-              )}
             </div>
-            <span className="text-[10px] text-stone-500 font-bold block">Taxes included</span>
           </div>
 
           {/* Add to Cart Pill Button */}

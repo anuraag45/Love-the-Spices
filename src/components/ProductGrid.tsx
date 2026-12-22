@@ -3,12 +3,10 @@
 import React, { useState } from "react";
 import { Product } from "@/context/CartContext";
 import { ProductCard } from "./ProductCard";
-import { Sparkles } from "lucide-react";
 
 interface ProductGridProps {
   id?: string;
   title: string;
-  subtitle?: string;
   products: Product[];
   categories?: string[];
 }
@@ -16,9 +14,8 @@ interface ProductGridProps {
 export const ProductGrid: React.FC<ProductGridProps> = ({
   id = "featured-combos",
   title,
-  subtitle = "Handcrafted gourmet packs, curated for every mood & celebration.",
   products,
-  categories = ["ALL PACKS", "MUKHWAS", "COMBOS", "DIGESTIVES"],
+  categories = ["ALL PACKS", "COMBOS", "GIFTING"],
 }) => {
   const [activeCategory, setActiveCategory] = useState(categories[0] || "ALL PACKS");
 
@@ -39,20 +36,9 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
         
         {/* Header & Category Pills */}
         <div className="text-center space-y-3 max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-1.5 bg-[#BE5F4E]/15 text-[#BE5F4E] font-black text-xs px-3.5 py-1 rounded-full uppercase tracking-widest">
-            <Sparkles className="w-3.5 h-3.5" />
-            FRESHLY CRAFTED BATCHES
-          </div>
-
           <h2 className="font-retro text-2xl sm:text-3xl md:text-4xl text-[#6A4B2A] uppercase tracking-tight">
             {title}
           </h2>
-
-          {subtitle && (
-            <p className="text-stone-700 text-sm sm:text-base font-medium">
-              {subtitle}
-            </p>
-          )}
 
           {/* Category Filter Tabs */}
           {categories && categories.length > 0 && (

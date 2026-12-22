@@ -2,74 +2,81 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { priceCart } from "@/lib/pricing";
 import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight, Sparkles, CheckCircle2 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { useAuth } from "@/context/AuthContext";
+import { submitOrder } from "@/lib/submitOrder";
 import { motion, AnimatePresence } from "framer-motion";
-import confetti from "canvas-confetti";
 
-export const CartDrawer: React.FC = () => {
+const sampleDetails = [
+  ["Name", "Sample Shopper"],
+  ["Email", "sample@example.invalid"],
+  ["Phone", "00000 00000"],
+  ["Address", "00 Make-Believe Lane"],
+  ["City", "Example City"],
+  ["PIN code", "000000"],
+];
+
+const paymentOptions = { COD: "Cash on delivery", UPI: "UPI", CARD: "Card" };
+
+export function CartDrawer({ mode }: { mode: "off" | "demo" }) {
   const { cart, isCartOpen, setIsCartOpen, removeFromCart, updateQuantity, totalAmount, clearCart } = useCart();
-  const { user } = useAuth();
-  const [isCheckedOut, setIsCheckedOut] = useState(false);
+  const [error, setError] = useState("");
+  const canOrder = mode === "demo";
+  const [step, setStep] = useState<"cart" | "shipping" | "payment">("cart");
+  const [paymentMethod, setPaymentMethod] = useState<keyof typeof paymentOptions>("COD");
   const [confirmedOrderNumber, setConfirmedOrderNumber] = useState<string | null>(null);
   const [promoCode, setPromoCode] = useState("");
   const [discountApplied, setDiscountApplied] = useState(false);
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
 
-  const freeShippingThreshold = 499;
-  const amountForFreeShipping = Math.max(0, freeShippingThreshold - totalAmount);
-  const shippingProgress = Math.min(100, (totalAmount / freeShippingThreshold) * 100);
+  const totals = priceCart(totalAmount, discountApplied ? promoCode : null);
 
-  const finalTotal = discountApplied ? Math.round(totalAmount * 0.9) : totalAmount;
+  const closeCart = () => {
+    if (isPlacingOrder) return;
+    setConfirmedOrderNumber(null);
+    setError("");
+    setStep("cart");
+    setIsCartOpen(false);
+  };
 
   const handleApplyPromo = (e: React.FormEvent) => {
     e.preventDefault();
-    if (promoCode.trim().toUpperCase() === "RAMNIK10" || promoCode.trim().toUpperCase() === "JOY10" || promoCode.trim().toUpperCase() === "SPICE10") {
-      setDiscountApplied(true);
-    } else {
-      alert("Invalid promo code! Try RAMNIK10, JOY10 or SPICE10 for 10% off.");
-    }
+    const valid = !!priceCart(totalAmount, promoCode).promoApplied;
+    setDiscountApplied(valid);
+    setError(valid ? "" : "Invalid promo code. Try RAMNIK10, JOY10 or SPICE10.");
   };
 
   const handleCheckout = async () => {
+    if (!canOrder || isPlacingOrder) return;
+    setError("");
+    if (step !== "payment") {
+      setStep(step === "cart" ? "shipping" : "payment");
+      return;
+    }
     setIsPlacingOrder(true);
     try {
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: cart,
-          shippingName: user?.name || "Valued Spice Gourmet",
-          shippingEmail: user?.email || "guest@ramniklal.in",
-          shippingPhone: user?.phone || "+91 98765 43210",
-          shippingAddress: "Flat 402, Heritage Residency, Station Road",
-          shippingCity: "Mahuva",
-          shippingPincode: "364290",
-          paymentMethod: "COD",
-          promoCode: discountApplied ? promoCode : undefined,
+      await submitOrder(
+        () => fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            items: cart.map(({ product, quantity, selectedWeight }) => ({
+              product: { id: product.id }, quantity, selectedWeight,
+            })),
+            paymentMethod,
+            promoCode: discountApplied ? promoCode : undefined,
+          }),
         }),
-      });
-      const data = await res.json();
-
-      if (data.order?.orderNumber) {
-        setConfirmedOrderNumber(data.order.orderNumber);
-      }
-
-      confetti({
-        particleCount: 100,
-        spread: 70,
-        origin: { y: 0.6 },
-      });
-
-      setIsCheckedOut(true);
-      clearCart();
-    } catch (err) {
-      console.error("Order checkout error:", err);
-      // Fallback
-      setIsCheckedOut(true);
-      clearCart();
+        number => {
+          setConfirmedOrderNumber(number);
+          setDiscountApplied(false);
+          setPromoCode("");
+          clearCart();
+        },
+        setError,
+        totals.totalAmount,
+      );
     } finally {
       setIsPlacingOrder(false);
     }
@@ -84,7 +91,7 @@ export const CartDrawer: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setIsCartOpen(false)}
+            onClick={closeCart}
             className="absolute inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
           />
 
@@ -103,7 +110,7 @@ export const CartDrawer: React.FC = () => {
                   <span>YOUR SHOPPING BAG</span>
                 </div>
                 <button
-                  onClick={() => setIsCartOpen(false)}
+                  onClick={closeCart}
                   className="p-1.5 rounded-full hover:bg-white/20 text-white transition-colors"
                   aria-label="Close cart"
                 >
@@ -111,57 +118,32 @@ export const CartDrawer: React.FC = () => {
                 </button>
               </div>
 
-              {/* Free Shipping Progress Bar */}
-              <div className="bg-[#DDE2D1] p-4 border-b border-[#C7CFB7] space-y-1.5">
-                <div className="flex items-center justify-between text-xs font-extrabold text-[#6A4B2A]">
-                  {amountForFreeShipping > 0 ? (
-                    <span>Add ₹{amountForFreeShipping} more for FREE Express Shipping! 🚚</span>
-                  ) : (
-                    <span className="text-emerald-700 font-extrabold flex items-center gap-1">
-                      🎉 YOU QUALIFY FOR FREE EXPRESS SHIPPING!
-                    </span>
-                  )}
-                </div>
-                <div className="w-full bg-stone-300 rounded-full h-2.5 overflow-hidden">
-                  <div
-                    className="bg-[#BE5F4E] h-2.5 rounded-full transition-all duration-500"
-                    style={{ width: `${shippingProgress}%` }}
-                  />
-                </div>
-              </div>
+              {canOrder && (
+                <p className="bg-amber-100 px-5 py-3 text-sm font-bold text-amber-950">
+                  Demo checkout: no payment is taken and nothing will be delivered
+                </p>
+              )}
 
               {/* Cart Body */}
               <div className="flex-1 overflow-y-auto p-5 space-y-4">
-                {isCheckedOut ? (
+                {confirmedOrderNumber ? (
                   <div className="h-full flex flex-col items-center justify-center text-center space-y-5 py-12">
                     <CheckCircle2 className="w-16 h-16 text-emerald-600 animate-bounce" />
                     <div className="space-y-1">
                       <h3 className="font-retro text-2xl text-[#6A4B2A] uppercase">
-                        ORDER PLACED SUCCESSFULLY!
+                        Demo checkout complete
                       </h3>
-                      {confirmedOrderNumber && (
-                        <p className="bg-amber-100 text-amber-900 text-xs font-mono font-bold px-3 py-1 rounded-full inline-block border border-amber-300">
-                          {confirmedOrderNumber}
-                        </p>
-                      )}
+                      <p className="bg-amber-100 text-amber-900 text-xs font-mono font-bold px-3 py-1 rounded-full inline-block border border-amber-300">
+                        {confirmedOrderNumber}
+                      </p>
                     </div>
                     <p className="text-stone-600 text-xs font-semibold max-w-xs leading-relaxed">
-                      Thank you for choosing Ramniklal Shuddh Masalas. Your fresh batch will be packed with aroma lock and dispatched shortly!
+                      Sample payment method · {paymentOptions[paymentMethod]}
                     </p>
 
                     <div className="flex flex-col gap-2 w-full max-w-xs pt-2">
-                      <Link
-                        href="/account"
-                        onClick={() => setIsCartOpen(false)}
-                        className="w-full py-3 bg-[#221A5A] text-white font-extrabold text-xs uppercase tracking-wider rounded-full shadow-md hover:bg-[#1B1449]"
-                      >
-                        VIEW IN MY ORDERS
-                      </Link>
                       <button
-                        onClick={() => {
-                          setIsCheckedOut(false);
-                          setIsCartOpen(false);
-                        }}
+                        onClick={closeCart}
                         className="text-stone-500 hover:text-stone-800 text-xs font-bold py-1"
                       >
                         Continue Browsing Spices
@@ -178,16 +160,40 @@ export const CartDrawer: React.FC = () => {
                         YOUR BAG IS EMPTY
                       </h4>
                       <p className="text-stone-500 text-xs font-medium max-w-xs">
-                        Looks like you haven&apos;t added any authentic spices, chai masala or royal mukhwas yet.
+                        Looks like you haven&apos;t added any spices, chai masala or mukhwas yet.
                       </p>
                     </div>
                     <button
-                      onClick={() => setIsCartOpen(false)}
+                      onClick={closeCart}
                       className="bg-[#BE5F4E] text-white font-extrabold text-xs uppercase px-6 py-3 rounded-full shadow-md hover:bg-[#9F4B3C]"
                     >
                       EXPLORE SPICES & MUKHWAS
                     </button>
                   </div>
+                ) : step === "shipping" ? (
+                  <form className="space-y-3" onSubmit={e => e.preventDefault()}>
+                    <h3 className="font-bold">Shipping details</h3>
+                    <p className="text-sm">Fictional sample details · Read-only</p>
+                    {sampleDetails.map(([label, value]) => (
+                      <label key={label} className="block text-xs font-semibold">
+                        {label}
+                        <input readOnly autoComplete="off" value={value}
+                          className="mt-1 block w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm" />
+                      </label>
+                    ))}
+                  </form>
+                ) : step === "payment" ? (
+                  <fieldset className="space-y-3">
+                    <legend className="mb-3 font-bold">Choose a sample payment method</legend>
+                    {Object.entries(paymentOptions).map(([value, label]) => (
+                      <label key={value} className="flex items-center gap-3 rounded-xl border border-stone-300 bg-white p-4">
+                        <input type="radio" name="payment" value={value} checked={paymentMethod === value}
+                          onChange={() => setPaymentMethod(value as keyof typeof paymentOptions)}
+                          disabled={isPlacingOrder} />
+                        {label}
+                      </label>
+                    ))}
+                  </fieldset>
                 ) : (
                   cart.map((item) => (
                     <div
@@ -263,15 +269,15 @@ export const CartDrawer: React.FC = () => {
               </div>
 
               {/* Drawer Footer Summary */}
-              {cart.length > 0 && !isCheckedOut && (
-                <div className="p-5 bg-white border-t border-stone-200 space-y-4">
+              {cart.length > 0 && !confirmedOrderNumber && (
+                <div className="max-h-[45dvh] overflow-y-auto p-4 bg-white border-t border-stone-200 space-y-3">
                   {/* Promo Form */}
-                  <form onSubmit={handleApplyPromo} className="flex gap-2">
+                  {step === "cart" && <form onSubmit={handleApplyPromo} className="flex gap-2">
                     <input
                       type="text"
                       placeholder="Promo Code (e.g. SPICE10)"
                       value={promoCode}
-                      onChange={(e) => setPromoCode(e.target.value)}
+                      onChange={(e) => { setPromoCode(e.target.value); setDiscountApplied(false); setError(""); }}
                       className="flex-1 bg-stone-100 border border-stone-300 rounded-full px-4 py-2 text-xs font-bold text-[#6A4B2A] focus:outline-none focus:border-[#BE5F4E]"
                     />
                     <button
@@ -280,7 +286,7 @@ export const CartDrawer: React.FC = () => {
                     >
                       APPLY
                     </button>
-                  </form>
+                  </form>}
 
                   {discountApplied && (
                     <p className="text-emerald-700 text-xs font-extrabold flex items-center gap-1">
@@ -297,32 +303,40 @@ export const CartDrawer: React.FC = () => {
                     {discountApplied && (
                       <div className="flex justify-between text-emerald-700">
                         <span>Discount (10%)</span>
-                        <span className="font-mono">-₹{Math.round(totalAmount * 0.1)}</span>
+                        <span className="font-mono">-₹{totals.discount}</span>
                       </div>
                     )}
                     <div className="flex justify-between text-stone-600">
                       <span>Estimated Shipping</span>
                       <span className="font-mono text-emerald-700">
-                        {totalAmount >= freeShippingThreshold ? "FREE" : "₹49"}
+                        {totals.shippingFee ? `₹${totals.shippingFee}` : "FREE"}
                       </span>
                     </div>
                     <div className="flex justify-between text-sm font-retro text-[#6A4B2A] pt-2 border-t border-stone-200">
                       <span>TOTAL</span>
-                      <span className="font-mono text-[#BE5F4E]">₹{finalTotal}</span>
+                      <span className="font-mono text-[#BE5F4E]">₹{totals.totalAmount}</span>
                     </div>
                   </div>
 
-                  {/* Checkout Button */}
+                  {step !== "cart" && (
+                    <button disabled={isPlacingOrder} className="text-sm font-semibold underline"
+                      onClick={() => { setStep(step === "payment" ? "shipping" : "cart"); setError(""); }}>
+                      Back to {step === "payment" ? "shipping details" : "cart"}
+                    </button>
+                  )}
+                  {!canOrder && <p>Ordering is unavailable. You can still browse and edit your cart.</p>}
+                  {error && <p role="alert" className="text-red-800">{error}</p>}
                   <button
                     onClick={handleCheckout}
-                    disabled={isPlacingOrder}
+                    disabled={!canOrder || isPlacingOrder}
                     className="w-full bg-[#BE5F4E] hover:bg-[#9F4B3C] disabled:bg-stone-400 text-white font-extrabold text-sm uppercase tracking-wider py-4 rounded-full shadow-lg hover:shadow-xl flex items-center justify-center gap-2 transition-all"
                   >
                     {isPlacingOrder ? (
-                      <span>PLACING ORDER...</span>
+                      <span>CONFIRMING DEMO...</span>
                     ) : (
                       <>
-                        <span>PROCEED TO CHECKOUT</span>
+                        <span>{!canOrder ? "CHECKOUT UNAVAILABLE" : step === "cart" ? "DEMO CHECKOUT" :
+                          step === "shipping" ? "CONTINUE TO PAYMENT" : "CONFIRM DEMO"}</span>
                         <ArrowRight className="w-4 h-4" />
                       </>
                     )}
@@ -335,4 +349,4 @@ export const CartDrawer: React.FC = () => {
       )}
     </AnimatePresence>
   );
-};
+}
