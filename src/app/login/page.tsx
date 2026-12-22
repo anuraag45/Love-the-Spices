@@ -308,7 +308,7 @@ export default function LoginPage() {
             {activeTab === "register" && (
               <form onSubmit={handleRegisterSubmit} className="space-y-4">
                 <p className="text-sm text-stone-600">
-                  This is a demo store. Your account details are saved in our database. Don't reuse a password from another site.
+                  This is a demo store. Your account details are saved in our database. Don&apos;t reuse a password from another site.
                 </p>
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
