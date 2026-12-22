@@ -175,7 +175,7 @@ export default function LoginPage() {
                 WELCOME TO RAMNIKLAL
               </h1>
               <p className="text-stone-300 text-xs font-medium">
-                Log in to sync your wishlist and track spice orders.
+                Log in to sync your wishlist and view your order history.
               </p>
             </div>
           </div>

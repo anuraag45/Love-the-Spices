@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { connection } from "next/server";
-import { orderingEnabled } from "@/lib/ordering";
+import { checkoutMode } from "@/lib/ordering";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
@@ -24,7 +24,7 @@ export default async function RootLayout({
           <CartProvider>
             <WishlistProvider>
               {children}
-              <CartDrawer orderingEnabled={orderingEnabled()} />
+              <CartDrawer mode={checkoutMode(process.env.CHECKOUT_MODE)} />
             </WishlistProvider>
           </CartProvider>
         </AuthProvider>

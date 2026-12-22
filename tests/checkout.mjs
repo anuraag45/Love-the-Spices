@@ -30,3 +30,26 @@ test('server prices guest orders from the seeded catalog', async () => {
   order.items[0].quantity=0;
   assert.equal((await post('orders',order)).status,400);
 });
+
+test("demo ignores contacts, supports all payment choices and saves no orders", async t => {
+  const { PrismaClient } = await import("@prisma/client");
+  const db = new PrismaClient();
+  t.after(() => db.$disconnect());
+  assert.equal(await db.order.count(), 0);
+  for (const paymentMethod of ["COD", "UPI", "CARD"]) {
+    const { items } = orderFixture();
+    const response = await post("orders", {
+      items, paymentMethod, shippingEmail: "ignored", shippingName: "ignored",
+      shippingCity: "ignored", shippingAddress: "ignored", shippingPhone: "ignored"
+    });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.match(body.order.orderNumber, /^DEMO-.+/);
+    assert.equal(body.order.paymentMethod, paymentMethod);
+    assert.equal(body.order.status, "DEMO");
+    assert.doesNotMatch(JSON.stringify(body), /ignored|shippingName|shippingAddress|shippingEmail/);
+    assert.equal(await db.order.count(), 0);
+  }
+  assert.equal((await post("orders", { items: orderFixture().items, paymentMethod: "OTHER" })).status, 400);
+  assert.equal(await db.order.count(), 0);
+});

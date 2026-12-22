@@ -1,4 +1,5 @@
-import { orderingEnabled } from "@/lib/ordering";
+import { priceCart } from "@/lib/pricing";
+import { checkoutMode } from "@/lib/ordering";
 import { catalogTitle } from "@/lib/catalog";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
@@ -7,12 +8,6 @@ import { ensureDatabaseSeeded } from "@/lib/seedData";
 import { CreateOrderInputSchema } from "@/lib/validations";
 import { verifySameOrigin, csrfErrorResponse, rateLimitErrorResponse } from "@/lib/security";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
-
-const VALID_PROMO_CODES: Record<string, number> = {
-  RAMNIK10: 0.1, // 10% off
-  JOY10: 0.1,
-  SPICE10: 0.1,
-};
 
 export async function GET() {
   try {
@@ -62,7 +57,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  if (!orderingEnabled()) {
+  if (checkoutMode(process.env.CHECKOUT_MODE) !== "demo") {
     return NextResponse.json({ error: "Ordering is unavailable." }, { status: 503 });
   }
 
@@ -82,7 +77,6 @@ export async function POST(req: Request) {
     }
 
     await ensureDatabaseSeeded();
-    const user = await getCurrentUser();
     const rawBody = await req.json().catch(() => null);
 
     const parseResult = CreateOrderInputSchema.safeParse(rawBody);
@@ -91,17 +85,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: errorMsg }, { status: 400 });
     }
 
-    const {
-      items,
-      shippingName,
-      shippingEmail,
-      shippingPhone,
-      shippingAddress,
-      shippingCity,
-      shippingPincode,
-      paymentMethod,
-      promoCode,
-    } = parseResult.data;
+    const { items, paymentMethod, promoCode } = parseResult.data;
 
     // Fetch all requested products from DB to verify price & authenticity
     const productIds = items.map((i) => i.product.id);
@@ -120,7 +104,7 @@ export async function POST(req: Request) {
       const dbProduct = productMap.get(item.product.id);
       if (!dbProduct) {
         return NextResponse.json(
-          { error: `Product '${item.product.title}' is no longer available in the catalog.` },
+          { error: "Product unavailable." },
           { status: 400 }
         );
       }
@@ -143,69 +127,23 @@ export async function POST(req: Request) {
       });
     }
 
-    // Server-Side Promo Code Validation
-    let discountAmount = 0;
-    let appliedPromo: string | null = null;
-
-    if (promoCode) {
-      const normalizedPromo = promoCode.trim().toUpperCase();
-      const discountPercentage = VALID_PROMO_CODES[normalizedPromo];
-
-      if (discountPercentage) {
-        discountAmount = Math.round(calculatedSubtotal * discountPercentage);
-        appliedPromo = normalizedPromo;
-      }
+    const totals = priceCart(calculatedSubtotal, promoCode);
+    if (promoCode && !totals.promoApplied) {
+      return NextResponse.json({ error: "Invalid promo code." }, { status: 400 });
     }
-
-    const discountedSubtotal = Math.max(0, calculatedSubtotal - discountAmount);
-    const shippingFee = discountedSubtotal >= 499 ? 0 : 49;
-    const serverVerifiedTotal = discountedSubtotal + shippingFee;
-
-    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-    const orderNumber = `RAM-${Date.now().toString().slice(-6)}-${randomSuffix}`;
-
-    const order = await db.order.create({
-      data: {
-        userId: user?.id || null,
-        orderNumber,
-        totalAmount: serverVerifiedTotal,
-        status: "CONFIRMED",
-        shippingName,
-        shippingEmail,
-        shippingPhone,
-        shippingAddress,
-        shippingCity,
-        shippingPincode,
-        paymentMethod,
-        itemsJson: JSON.stringify(verifiedOrderItems),
-      },
-    });
 
     return NextResponse.json({
       success: true,
-      message: "Order placed successfully! 📦",
       order: {
-        id: order.id,
-        orderNumber: order.orderNumber,
-        totalAmount: order.totalAmount,
-        subtotal: calculatedSubtotal,
-        discount: discountAmount,
-        shippingFee,
-        promoApplied: appliedPromo,
-        status: order.status,
-        shippingName: order.shippingName,
-        shippingCity: order.shippingCity,
-        shippingPincode: order.shippingPincode,
-        paymentMethod: order.paymentMethod,
-        createdAt: order.createdAt,
+        orderNumber: `DEMO-${crypto.randomUUID()}`,
+        status: "DEMO",
+        paymentMethod,
+        ...totals,
         items: verifiedOrderItems,
       },
     });
-  } catch (error) {
-    console.error("POST order error:", error);
-    return NextResponse.json(
-      { error: "An unexpected error occurred while placing the order." },
-      { status: 500 }
-    );
+  } catch {
+    console.error("Demo checkout failed");
+    return NextResponse.json({ error: "Demo checkout unavailable." }, { status: 500 });
   }
 }

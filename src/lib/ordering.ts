@@ -1,4 +1,4 @@
-// Read on the server at request time, including when running a prebuilt app.
-export function orderingEnabled() {
-  return process.env.ORDERING_ENABLED === "true";
+// Only the server reads CHECKOUT_MODE. Any other value fails closed.
+export function checkoutMode(value: string | undefined): "off" | "demo" {
+  return value === "demo" ? "demo" : "off";
 }

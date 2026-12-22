@@ -12,8 +12,8 @@ Run `npm run build`, `npm run lint`, `npx tsc --noEmit`, `node --test tests/cart
 
 Use the production build with the disposable database for both API test runs. Start each server from the repository root. Run the corresponding test in another terminal, then stop that server.
 
-1. With `ORDERING_ENABLED` unset or false, run `npm start -- -H 127.0.0.1 -p 51679` and `node --test tests/disabled.mjs`. Creation should return HTTP 503. Order history remains available.
-2. For the isolated pricing test only, run `ORDERING_ENABLED=true npm start -- -H 127.0.0.1 -p 51679` in a POSIX shell. In PowerShell use `cmd.exe /c "set ORDERING_ENABLED=true&& npm start -- -H 127.0.0.1 -p 51679"`. Run `node --test tests/checkout.mjs`. This writes two fictional guest orders with the default catalog. The setting applies only to that server process.
+1. Start the server with `npm start -- -H 127.0.0.1 -p 51679`. With `CHECKOUT_MODE` missing, `off` or unrecognised, run `node --test tests/disabled.mjs` in another terminal. POST returns HTTP 503.
+2. Restart with `CHECKOUT_MODE=demo npm start -- -H 127.0.0.1 -p 51679` (PowerShell `cmd.exe /c "set CHECKOUT_MODE=demo&& npm start -- -H 127.0.0.1 -p 51679"`). Run `node --env-file=.env --test tests/checkout.mjs` against the same disposable database with zero orders. The test checks pricing, all three payment choices and the order count.
 
 ## Existing databases
 
@@ -21,7 +21,7 @@ The app omits legacy rating and popularity fields even before cleanup. It uses c
 
 ## Limitations
 
-- Leave ordering off until a real address form exists. The UI also requires delivery details, which it cannot currently collect. There is no payment settlement, stock tracking or dispatch integration.
+- Only `demo` enables checkout. Shipping fields contain read-only fictional samples. The server ignores submitted contact details and returns a temporary `DEMO-` reference. Nothing is paid, saved to order history or delivered. There is no live mode or inventory management.
 - The server uses one database price per product regardless of pack size. It applies eligible discounts, then adds ₹49 shipping below ₹499. Cart amounts are estimates.
 - No review records are available. The catalog displays an empty state.
 - Production rejects SMS login. There is no SMS transport. Outside production the optional demo OTP flow requires an existing registered phone and both `DEMO_OTP=true` and `NEXT_PUBLIC_DEMO_OTP=true`. Never use real accounts for that flow.
