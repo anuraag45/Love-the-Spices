@@ -13,15 +13,9 @@ export const CollectionGrid: React.FC = () => {
         
         {/* Section Heading */}
         <div className="text-center space-y-2 max-w-xl mx-auto">
-          <span className="text-xs font-black tracking-widest text-[#BE5F4E] uppercase">
-            CURATED RANGES
-          </span>
           <h2 className="font-retro text-2xl sm:text-4xl text-[#6A4B2A] uppercase tracking-tight">
             EXPLORE OUR COLLECTIONS
           </h2>
-          <p className="text-stone-600 text-sm font-medium">
-            From daily mouth fresheners to lavish festive hampers crafted for memorable occasions.
-          </p>
         </div>
 
         {/* 3 Collection Tiles in a Row */}
@@ -48,25 +42,14 @@ export const CollectionGrid: React.FC = () => {
               {/* Gradient Overlay */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent z-10" />
 
-              {/* Tag Badge */}
-              <div className="relative z-20 mb-auto">
-                <span className="bg-[#BE5F4E] text-white text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full">
-                  {col.tag}
-                </span>
-              </div>
-
               {/* Content Overlay */}
               <div className="relative z-20 space-y-2">
                 <h3 className="font-retro text-xl sm:text-2xl text-amber-200 uppercase leading-tight">
                   {col.title}
                 </h3>
-                <p className="text-stone-200 text-xs sm:text-sm font-medium line-clamp-2">
-                  {col.subtitle}
-                </p>
-
                 <div className="pt-3">
                   <a
-                    href="#best-sellers"
+                    href="#catalog"
                     className="inline-flex items-center gap-2 bg-[#F7F3EA] group-hover:bg-amber-300 text-[#221A5A] font-extrabold text-xs uppercase px-5 py-2.5 rounded-full transition-colors shadow-md"
                   >
                     <span>{col.linkText}</span>

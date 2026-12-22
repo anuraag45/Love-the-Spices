@@ -1,23 +1,16 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState } from "react";
 
 export interface Product {
   id: string;
   title: string;
   subtitle?: string;
   price: number;
-  originalPrice: number;
-  discountBadge?: string;
-  rating: number;
-  reviewCount: number;
   image: string;
   category: string;
-  isBestseller?: boolean;
   isSoldOut?: boolean;
   weightOptions?: string[];
-  description?: string;
-  ingredients?: string[];
 }
 
 export interface CartItem {

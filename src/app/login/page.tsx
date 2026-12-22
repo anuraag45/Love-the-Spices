@@ -12,8 +12,6 @@ import {
   Phone,
   ArrowRight,
   Sparkles,
-  Flame,
-  ShieldCheck,
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
@@ -31,7 +29,6 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const isDevMode = process.env.NODE_ENV !== "production";
 
@@ -163,13 +160,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleDemoFill = () => {
-    setLoginEmail("demo@ramniklal.com");
-    setLoginPassword("spices1985");
-    setError(null);
-    setSuccessMsg("Filled local dev credentials. Click 'Sign In' below.");
-  };
-
   return (
     <main className="min-h-screen flex flex-col bg-[#DDE2D1] text-[#2D2721]">
       <Header />
@@ -181,35 +171,14 @@ export default function LoginPage() {
           {/* Header Banner */}
           <div className="bg-gradient-to-r from-[#171142] via-[#221A5A] to-[#2B1B78] text-white p-6 sm:p-8 text-center relative overflow-hidden">
             <div className="relative z-10 space-y-2">
-              <div className="inline-flex items-center gap-1.5 bg-amber-400/20 text-amber-300 text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full border border-amber-400/30">
-                <Flame className="w-3.5 h-3.5" />
-                RAMNIKLAL PRIVILEGE CLUB
-              </div>
               <h1 className="font-retro text-2xl sm:text-3xl text-amber-200 uppercase tracking-tight">
                 WELCOME TO RAMNIKLAL
               </h1>
               <p className="text-stone-300 text-xs font-medium">
-                Log in to sync your wishlist, track spice orders, and earn spice club rewards.
+                Log in to sync your wishlist and track spice orders.
               </p>
             </div>
           </div>
-
-          {/* Quick Demo Fill Notice - DEV ONLY */}
-          {isDevMode && (
-            <div className="bg-amber-50 border-b border-amber-200 px-6 py-2.5 flex items-center justify-between text-xs">
-              <div className="flex items-center gap-1.5 text-amber-900 font-bold">
-                <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                <span>Development Mode Active</span>
-              </div>
-              <button
-                onClick={handleDemoFill}
-                type="button"
-                className="text-[#BE5F4E] hover:underline font-extrabold text-[11px] uppercase tracking-wider"
-              >
-                1-Click Dev Fill →
-              </button>
-            </div>
-          )}
 
           {/* Navigation Tabs */}
           <div className="flex [&>button]:flex-1 border-b border-stone-200 text-xs font-extrabold uppercase">
@@ -270,17 +239,6 @@ export default function LoginPage() {
                 </motion.div>
               )}
 
-              {successMsg && (
-                <motion.div
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-2xl text-xs font-medium flex items-center gap-2"
-                >
-                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
-                  <span>{successMsg}</span>
-                </motion.div>
-              )}
             </AnimatePresence>
 
             {/* TAB 1: LOGIN */}
@@ -295,7 +253,7 @@ export default function LoginPage() {
                     <input
                       type="email"
                       required
-                      placeholder="e.g. yourname@domain.com"
+
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
                       className="w-full bg-[#F7F3EA] border border-stone-300 rounded-2xl py-3 pl-10 pr-4 text-sm font-medium focus:ring-2 focus:ring-[#BE5F4E] focus:outline-none"
@@ -358,7 +316,7 @@ export default function LoginPage() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Ramesh Patel"
+
                       value={regName}
                       onChange={(e) => setRegName(e.target.value)}
                       className="w-full bg-[#F7F3EA] border border-stone-300 rounded-2xl py-3 pl-10 pr-4 text-sm font-medium focus:ring-2 focus:ring-[#BE5F4E] focus:outline-none"
@@ -375,7 +333,7 @@ export default function LoginPage() {
                     <input
                       type="email"
                       required
-                      placeholder="e.g. ramesh@domain.com"
+
                       value={regEmail}
                       onChange={(e) => setRegEmail(e.target.value)}
                       className="w-full bg-[#F7F3EA] border border-stone-300 rounded-2xl py-3 pl-10 pr-4 text-sm font-medium focus:ring-2 focus:ring-[#BE5F4E] focus:outline-none"
@@ -391,7 +349,7 @@ export default function LoginPage() {
                     <Phone className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="tel"
-                      placeholder="e.g. +91 98765 43210"
+
                       value={regPhone}
                       onChange={(e) => setRegPhone(e.target.value)}
                       className="w-full bg-[#F7F3EA] border border-stone-300 rounded-2xl py-3 pl-10 pr-4 text-sm font-medium focus:ring-2 focus:ring-[#BE5F4E] focus:outline-none"
@@ -435,7 +393,7 @@ export default function LoginPage() {
                     <span>CREATING ACCOUNT...</span>
                   ) : (
                     <>
-                      <span>JOIN RAMNIKLAL CLUB</span>
+                      <span>CREATE ACCOUNT</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
@@ -457,7 +415,7 @@ export default function LoginPage() {
                         <input
                           type="tel"
                           required
-                          placeholder="e.g. 9876543210"
+
                           value={otpPhone}
                           onChange={(e) => setOtpPhone(e.target.value)}
                           className="w-full bg-[#F7F3EA] border border-stone-300 rounded-2xl py-3 pl-10 pr-4 text-sm font-medium focus:ring-2 focus:ring-[#BE5F4E] focus:outline-none"
@@ -517,12 +475,6 @@ export default function LoginPage() {
                 )}
               </div>
             )}
-
-            {/* Trust Footer Guarantee */}
-            <div className="pt-4 border-t border-stone-200 flex items-center justify-center gap-2 text-stone-500 text-[11px] font-bold">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>256-Bit SSL Encrypted & 100% Secure</span>
-            </div>
 
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { orderFixture } from "./orderFixture.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -16,12 +17,14 @@ test('production rejects both simulated SMS actions', async () => {
 });
 
 test('server prices guest orders from the seeded catalog', async () => {
-  const order = {items:[{product:{id:'combo-1',title:'fixture',price:1},quantity:1,selectedWeight:'3 x 250g Jars'}],
-    shippingName:'Test Fixture',shippingEmail:'fixture@example.test',shippingPhone:'0000000000',shippingAddress:'Test Address',shippingCity:'Test City',shippingPincode:'000000',paymentMethod:'COD'};
+  const order = orderFixture();
   for (const promoCode of [null,'JOY10']) {
     const response = await post('orders',{...order,promoCode});
     assert.ok(response.ok, String(response.status));
-    const {subtotal,totalAmount,shippingFee,discount} = (await response.json()).order;
+    const {subtotal,totalAmount,shippingFee,discount,orderNumber,items} = (await response.json()).order;
+    assert.ok(orderNumber.trim());
+    assert.equal(Object.hasOwn(items[0].product, "rating"), false);
+    assert.equal(Object.hasOwn(items[0].product, "reviewCount"), false);
     assert.deepEqual([subtotal,totalAmount,shippingFee,discount],promoCode?[499,498,49,50]:[499,499,0,0]);
   }
   order.items[0].quantity=0;

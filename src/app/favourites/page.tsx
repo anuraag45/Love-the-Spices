@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, Trash2, ShoppingBag, ArrowRight, Sparkles, Star } from "lucide-react";
+import { Heart, Trash2, ShoppingBag, ArrowRight, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import { useWishlist } from "@/context/WishlistContext";
 import { useCart } from "@/context/CartContext";
@@ -11,7 +11,6 @@ import { Header } from "@/components/Header";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FEATURED_COMBOS } from "@/data/mockData";
-import { CartDrawer } from "@/components/CartDrawer";
 import { QuickViewModal } from "@/components/QuickViewModal";
 import { SearchModal } from "@/components/SearchModal";
 import { ToastContainer } from "@/components/ToastContainer";
@@ -26,7 +25,7 @@ export default function FavouritesPage() {
       <Navbar />
 
       <div className="flex-1 max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-12 w-full space-y-8">
-        
+
         {/* Page Top Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#FFFDF8] p-6 sm:p-8 rounded-3xl border-2 border-stone-200 shadow-sm">
           <div className="space-y-1">
@@ -37,9 +36,7 @@ export default function FavouritesPage() {
             <h1 className="font-retro text-2xl sm:text-4xl text-[#6A4B2A] uppercase">
               MY SPICE FAVOURITES ({totalWishlistCount})
             </h1>
-            <p className="text-stone-600 text-xs sm:text-sm">
-              Keep track of your favorite pure Gujarati masalas, royal chai blends, and festive mouth fresheners.
-            </p>
+
           </div>
 
           {totalWishlistCount > 0 && (
@@ -80,7 +77,7 @@ export default function FavouritesPage() {
               href="/#spices-showcase"
               className="inline-flex items-center gap-2 bg-[#BE5F4E] hover:bg-[#9F4B3C] text-white font-extrabold text-xs uppercase tracking-wider px-8 py-3.5 rounded-full shadow-lg hover:scale-105 transition-all"
             >
-              <span>DISCOVER PURE SPICES</span>
+              <span>DISCOVER SPICES</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
 
@@ -88,7 +85,7 @@ export default function FavouritesPage() {
             <div className="pt-8 border-t border-stone-200 text-left space-y-4">
               <h4 className="font-retro text-sm text-[#6A4B2A] uppercase flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-amber-500" />
-                <span>POPULAR SPICES YOU MIGHT LIKE:</span>
+                <span>SPICES</span>
               </h4>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {FEATURED_COMBOS.slice(0, 4).map((p) => (
@@ -150,12 +147,6 @@ export default function FavouritesPage() {
                       className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
 
-                    {product.discountBadge && (
-                      <span className="absolute top-3 left-3 bg-[#BE5F4E] text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-md">
-                        {product.discountBadge}
-                      </span>
-                    )}
-
                     {/* Remove button */}
                     <button
                       onClick={(e) => {
@@ -171,28 +162,14 @@ export default function FavouritesPage() {
 
                   {/* Details */}
                   <div className="p-5 space-y-2">
-                    <div className="flex items-center gap-1 text-amber-500 text-xs font-bold">
-                      <Star className="w-3.5 h-3.5 fill-amber-500" />
-                      <span>{product.rating}</span>
-                      <span className="text-stone-400 font-normal">({product.reviewCount})</span>
-                    </div>
-
                     <h3 className="font-retro text-base text-[#221A5A] uppercase leading-tight line-clamp-1">
                       {product.title}
                     </h3>
-                    <p className="text-stone-500 text-xs line-clamp-2">
-                      {product.subtitle || product.description}
-                    </p>
 
                     <div className="pt-2 flex items-baseline gap-2">
                       <span className="font-retro text-lg text-[#BE5F4E]">
                         ₹{product.price}
                       </span>
-                      {product.originalPrice > product.price && (
-                        <span className="text-xs text-stone-400 line-through">
-                          ₹{product.originalPrice}
-                        </span>
-                      )}
                     </div>
                   </div>
                 </div>
@@ -217,7 +194,6 @@ export default function FavouritesPage() {
       </div>
 
       <Footer />
-      <CartDrawer />
       <QuickViewModal />
       <SearchModal />
       <ToastContainer />

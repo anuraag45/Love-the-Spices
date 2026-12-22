@@ -1,3 +1,5 @@
+import { orderingEnabled } from "@/lib/ordering";
+import { catalogTitle } from "@/lib/catalog";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
@@ -30,12 +32,25 @@ export async function GET() {
       orders: orders.map((o) => {
         let items = [];
         try {
-          items = JSON.parse(o.itemsJson || "[]");
+          items = JSON.parse(o.itemsJson || "[]").map((item: {
+            product: { id: string; title: string; image: string; price: number; category: string };
+            quantity: number; selectedWeight: string; unitPrice: number; itemTotal: number;
+          }) => {
+            const { id, title, image, price, category } = item.product;
+            return {
+              product: { id, title: catalogTitle(id, title), image, price, category },
+              quantity: item.quantity,
+              selectedWeight: item.selectedWeight,
+              unitPrice: item.unitPrice,
+              itemTotal: item.itemTotal,
+            };
+          });
         } catch {
           items = [];
         }
         return {
           ...o,
+          itemsJson: undefined,
           items,
         };
       }),
@@ -47,6 +62,10 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  if (!orderingEnabled()) {
+    return NextResponse.json({ error: "Ordering is unavailable." }, { status: 503 });
+  }
+
   try {
     if (!(await verifySameOrigin())) {
       return csrfErrorResponse();
@@ -88,6 +107,7 @@ export async function POST(req: Request) {
     const productIds = items.map((i) => i.product.id);
     const dbProducts = await db.product.findMany({
       where: { id: { in: productIds } },
+      select: { id: true, title: true, price: true, image: true, category: true },
     });
 
     const productMap = new Map(dbProducts.map((p) => [p.id, p]));
@@ -111,7 +131,7 @@ export async function POST(req: Request) {
       verifiedOrderItems.push({
         product: {
           id: dbProduct.id,
-          title: dbProduct.title,
+          title: catalogTitle(dbProduct.id, dbProduct.title),
           price: dbProduct.price,
           image: dbProduct.image,
           category: dbProduct.category,
@@ -151,7 +171,7 @@ export async function POST(req: Request) {
         totalAmount: serverVerifiedTotal,
         status: "CONFIRMED",
         shippingName,
-        shippingEmail: (user?.email || shippingEmail).toLowerCase(),
+        shippingEmail,
         shippingPhone,
         shippingAddress,
         shippingCity,
