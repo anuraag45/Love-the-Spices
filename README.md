@@ -1,6 +1,6 @@
-# Love the Spices
+# Love the Spices storefront demo
 
-A Next.js spice catalog with a cart, accounts and wishlists. Order placement is disabled by default.
+This Next.js demo has a catalog, cart, accounts and wishlists. Checkout is disabled by default. Only the server setting `CHECKOUT_MODE=demo` enables the simulated flow in both the drawer and API. It returns a temporary reference without taking payment, saving an order or arranging delivery. Production SMS is unavailable. Use fictional account data.
 
 ## Local setup
 
@@ -8,7 +8,7 @@ Use Node 24 and a fresh disposable PostgreSQL database. Run `npm ci`, copy `.env
 
 ## Checks
 
-Run `npm run build`, `npm run lint`, `npx tsc --noEmit`, `node --test tests/cart.mjs tests/content.mjs`, `npm audit` and `npm audit --omit=dev`. Review the audit output before any release.
+Run `npm run build`, `npm run lint`, `npx tsc --noEmit`, `node --test tests/cart.mjs tests/content.mjs tests/registration.mjs`, `npm audit` and `npm audit --omit=dev`. Review the audit output before any release.
 
 Use the production build with the disposable database for both API test runs. Start each server from the repository root. Run the corresponding test in another terminal, then stop that server.
 
